@@ -71,7 +71,7 @@ Enquanto o roteiro roda, explique:
 3. O token `User` abre a solicitação; o token `Admin` aprova. O REST Client encaminha o JWT.
 4. A aprovação altera o objeto no outro serviço e depois grava `APROVADA`.
 
-Se o professor pedir uma prova de persistência, anote o ID da linha 1, reinicie o Objeto Service e consulte o mesmo objeto. O status `DEVOLVIDO` continuará salvo:
+Se necessario prova de persistência, anote o ID da linha 1, reinicie o Objeto Service e consulte o mesmo objeto. O status `DEVOLVIDO` continuará salvo:
 
 ```powershell
 $user = java scripts/TokenTool.java token User
