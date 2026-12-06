@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "PW2 - Achados e Perdidos",
+    "description": "Execute as requisições na ordem. Cole os JWTs nas variáveis adminToken e userToken. Os IDs são preenchidos após os cadastros.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "objetosUrl", "value": "http://localhost:8081" },
+    { "key": "solicitacoesUrl", "value": "http://localhost:8082" },
+    { "key": "adminToken", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "objetoId", "value": "" },
+    { "key": "solicitacaoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Cadastrar objeto (Admin)",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Chave preta\",\n  \"descricao\": \"Chave com fita verde\",\n  \"categoria\": \"ACESSORIO\",\n  \"localEncontrado\": \"Biblioteca\",\n  \"dataEncontrado\": \"2024-05-10\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{objetosUrl}}/objetos"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('objetoId', pm.response.json().id);",
+            "}"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "02 - Listar objetos (User)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+        "url": "{{objetosUrl}}/objetos?categoria=ACESSORIO"
+      }
+    },
+    {
+      "name": "03 - Consultar objeto por ID (User)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+        "url": "{{objetosUrl}}/objetos/{{objetoId}}"
+      }
+    },
+    {
+      "name": "04 - Atualizar objeto (Admin)",
+      "request": {
+        "method": "PUT",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Chave preta\",\n  \"descricao\": \"Chave com fita verde e etiqueta branca\",\n  \"categoria\": \"ACESSORIO\",\n  \"localEncontrado\": \"Biblioteca\",\n  \"dataEncontrado\": \"2024-05-10\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{objetosUrl}}/objetos/{{objetoId}}"
+      }
+    },
+    {
+      "name": "05 - Abrir solicitação (User)",
+      "request": {
+        "method": "POST",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objetoId\": {{objetoId}},\n  \"nomeSolicitante\": \"Ana Silva\",\n  \"emailSolicitante\": \"ana@example.com\",\n  \"comprovacao\": \"A chave tem uma fita verde\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{solicitacoesUrl}}/solicitacoes"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "if (pm.response.code === 201) {",
+            "  pm.collectionVariables.set('solicitacaoId', pm.response.json().id);",
+            "}"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "06 - Consultar solicitação por ID (User)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
+        "url": "{{solicitacoesUrl}}/solicitacoes/{{solicitacaoId}}"
+      }
+    },
+    {
+      "name": "07 - Listar solicitações (Admin)",
+      "request": {
+        "method": "GET",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "url": "{{solicitacoesUrl}}/solicitacoes?status=PENDENTE"
+      }
+    },
+    {
+      "name": "08 - Aprovar solicitação (Admin)",
+      "request": {
+        "method": "PUT",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "url": "{{solicitacoesUrl}}/solicitacoes/{{solicitacaoId}}/aprovar"
+      }
+    },
+    {
+      "name": "09 - Rejeitar solicitação (Admin; crie outra antes)",
+      "request": {
+        "method": "PUT",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "url": "{{solicitacoesUrl}}/solicitacoes/{{solicitacaoId}}/rejeitar"
+      }
+    },
+    {
+      "name": "10 - Descartar objeto (Admin; após rejeitar)",
+      "request": {
+        "method": "PUT",
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"DESCARTADO\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{objetosUrl}}/objetos/{{objetoId}}/status"
+      }
+    }
+  ]
+}

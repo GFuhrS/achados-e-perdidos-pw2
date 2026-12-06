@@ -99,6 +99,26 @@ A primeira resposta deve ser `503`; a segunda deve mostrar `PENDENTE`. Reinicie 
 
 Para mostrar os requisitos não funcionais, abra `/q/health` e `/q/metrics` em cada porta. As métricas incluem `objetos_cadastrados`, `solicitacoes_criadas` e `solicitacoes_aprovadas`. Os terminais mostram logs das operações. Uma chamada sem JWT recebe 401; uma ação de Admin com token User recebe 403.
 
+## Testar manualmente no Postman
+
+Com os dois serviços ligados, importe [postman/achados-e-perdidos.postman_collection.json](postman/achados-e-perdidos.postman_collection.json) no Postman. Gere os dois tokens na raiz do projeto:
+
+```powershell
+java scripts/TokenTool.java token Admin
+java scripts/TokenTool.java token User
+```
+
+Nas variáveis da coleção, cole o primeiro resultado em `adminToken` e o segundo em `userToken`, **sem** escrever `Bearer`. A coleção já configura esse prefixo e as portas. Os tokens não estão no arquivo do Git.
+
+1. Envie as requisições **01 a 08**, uma de cada vez. Os cadastros 01 e 05 guardam automaticamente os IDs nas variáveis `objetoId` e `solicitacaoId`. O retorno de 01 e 05 é `201`; o de 08 é `200` com `APROVADA`.
+2. Repita a requisição **03**: o objeto agora deve estar `DEVOLVIDO`.
+3. Para testar rejeição, repita **01** e **05** para criar outro objeto e outra solicitação. Depois envie **09** (`REJEITADA`) e **10** (`DESCARTADO`).
+4. Para testar falha, repita **01** e **05**, pare apenas o Objeto Service e envie **08**: deve retornar `503`. Envie **06**: deve continuar `PENDENTE`.
+
+Para testar erros de autorização, envie **02** sem token (`401`) e **01** com `userToken` no lugar de `adminToken` (`403`). Se repetir **08** após uma aprovação concluída, a resposta será `409` porque a solicitação já foi analisada.
+
+Se o professor pedir uma alteração na hora, edite o JSON da requisição antes de enviar. O método, a URL, o JWT e o corpo ficam visíveis no Postman. O mesmo procedimento funciona em outro cliente HTTP.
+
 ## Endpoints
 
 | Serviço | Método e caminho | Papel | Função |
